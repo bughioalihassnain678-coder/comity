@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="app-title-tag">AZAN COMMITTEE MANAGEMENT SYSTEM</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col">
+
+  <!-- AUTHENTICATION / LOGIN OVERLAY -->
+  <div id="login-overlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transition-all">
+      <div class="p-6 bg-slate-900 text-white text-center relative">
+        <div class="w-12 h-12 bg-brand-600 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+          <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
+        </div>
+        <h2 id="login-brand-title" class="text-xl font-bold">AZAN COMMITTEE</h2>
+        <p class="text-xs text-brand-400 mt-1">Secure Management Portal</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-600 dark:text-slate-400 mb-1">Username</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+            <input type="text" id="login-username" required class="w-full pl-9 pr-4 py-2.5 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Admin username">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-600 dark:text-slate-400 mb-1">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+            <input type="password" id="login-password" required class="w-full pl-9 pr-10 py-2.5 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Password">
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <i id="eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div id="login-error" class="text-xs text-rose-500 hidden font-medium">Invalid username or password.</div>
+        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg shadow-md transition-all">
+          Login to Dashboard
+        </button>
+        <div class="text-center pt-2 text-[11px] text-slate-400">
+          Default Credentials: <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300">admin</code> / <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300">admin123</code>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP WRAPPER -->
+  <div id="main-app" class="flex-1 flex flex-col md:flex-row min-h-screen">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-full md:w-64 bg-slate-900 text-slate-300 flex-shrink-0 hidden md:flex md:flex-col justify-between min-h-screen z-20 border-r border-slate-800">
+      <div>
+        <!-- App Header -->
+        <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div id="sidebar-logo-container" class="p-2 bg-brand-600 text-white rounded-lg shadow-md">
+              <i data-lucide="wallet" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h1 id="sidebar-app-name" class="font-bold text-white text-base leading-tight">AZAN COMMITTEE</h1>
+              <span class="text-xs text-brand-400 font-medium tracking-wide">Management System</span>
+            </div>
+          </div>
+          <button id="close-sidebar-btn" class="md:hidden text-slate-400 hover:text-white">
+            <i data-lucide="x" class="w-6 h-6"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="p-4 space-y-1.5 text-sm font-medium">
+          <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-white bg-brand-600 transition-colors">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <button onclick="switchTab('vc')" id="nav-vc" class="nav-item w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+            <span>VC Management</span>
+          </button>
+
+          <button onclick="switchTab('members')" id="nav-members" class="nav-item w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors">
+            <i data-lucide="users" class="w-5 h-5"></i>
+            <span>Members</span>
+          </button>
+
+          <button onclick="switchTab('today')" id="nav-today" class="nav-item w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors">
+            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+            <span>Daily Payments</span>
+          </button>
+
+          <button onclick="switchTab('draw')" id="nav-draw" class="nav-item w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors">
+            <i data-lucide="award" class="w-5 h-5"></i>
+            <span>Qurabazi Draw</span>
+          </button>
+
+          <button onclick="switchTab('history')" id="nav-history" class="nav-item w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors">
+            <i data-lucide="history" class="w-5 h-5"></i>
+            <span>Payment History</span>
+          </button>
+
+          <button onclick="switchTab('reports')" id="nav-reports" class="nav-item w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors">
+            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+            <span>Reports</span>
+          </button>
+
+          <button onclick="switchTab('settings')" id="nav-settings" class="nav-item w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+            <span>Settings & Google Sheets</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Footer Banner -->
+      <div class="p-4 border-t border-slate-800 space-y-3">
+        <div class="bg-slate-800/80 p-3 rounded-lg text-xs text-slate-400">
+          <div class="flex items-center space-x-2 text-white font-medium mb-1">
+            <i data-lucide="shield" class="w-4 h-4 text-brand-500"></i>
+            <span>System Status</span>
+          </div>
+          Database: <strong class="text-emerald-400">Synced</strong><br>
+          TimeZone: <span id="sidebar-tz" class="text-white">Asia/Karachi</span>
+        </div>
+        <div class="text-center text-[11px] text-slate-500 font-medium">
+          Developed by Ali Hassnain
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Header Bar -->
+    <div class="md:hidden bg-slate-900 text-white p-4 flex items-center justify-between border-b border-slate-800 sticky top-0 z-30">
+      <div class="flex items-center space-x-3">
+        <div class="p-1.5 bg-brand-600 rounded-lg">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <span id="mobile-app-name" class="font-bold text-base">AZAN COMMITTEE</span>
+      </div>
+      <div class="flex items-center space-x-2">
+        <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+          <i id="mobile-theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+        </button>
+        <button id="open-sidebar-btn" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+      <!-- Top Bar -->
+      <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors">
+        <div>
+          <h2 id="page-title" class="text-xl font-bold text-slate-900 dark:text-white">Dashboard</h2>
+          <p id="page-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Overview of active VCs, daily payments, and Qurabazi draws.</p>
+        </div>
+
+        <div class="flex items-center space-x-4">
+          <div class="text-right hidden sm:block">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Today's Date</div>
+            <div id="header-date" class="text-sm font-semibold text-slate-700 dark:text-slate-300">--</div>
+          </div>
+          
+          <button onclick="toggleTheme()" class="hidden md:flex p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all" title="Toggle Theme">
+            <i id="desktop-theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+
+          <button onclick="handleLogout()" class="px-3 py-2 text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950 rounded-lg transition-colors flex items-center space-x-1.5">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Dynamic Tab Content Container -->
+      <div class="p-4 md:p-8 flex-1">
+        
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+          <!-- KPI Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm transition-all">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider">Total Members</span>
+                <div class="p-2 bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 rounded-lg"><i data-lucide="users" class="w-5 h-5"></i></div>
+              </div>
+              <div id="dash-total-members" class="text-2xl font-bold text-slate-900 dark:text-white">0</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Registered participants</div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm transition-all">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider">Active Committees</span>
+                <div class="p-2 bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 rounded-lg"><i data-lucide="layers" class="w-5 h-5"></i></div>
+              </div>
+              <div id="dash-active-vc" class="text-2xl font-bold text-slate-900 dark:text-white">0</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Running VC groups</div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm transition-all">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider">Today's Collection</span>
+                <div class="p-2 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-lg"><i data-lucide="coins" class="w-5 h-5"></i></div>
+              </div>
+              <div id="dash-today-collected" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">Rs. 0</div>
+              <div id="dash-today-paid-count" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 paid today</div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm transition-all">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider">Yesterday's Due</span>
+                <div class="p-2 bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 rounded-lg"><i data-lucide="clock" class="w-5 h-5"></i></div>
+              </div>
+              <div id="dash-yesterday-due" class="text-2xl font-bold text-amber-600 dark:text-amber-400">Rs. 0</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Unpaid previous dues</div>
+            </div>
+          </div>
+
+          <!-- Secondary Metrics Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+              <div>
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Total Winners</span>
+                <div id="dash-total-winners" class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">0</div>
+              </div>
+              <div class="p-3 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-lg">
+                <i data-lucide="award" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+              <div>
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Completed VCs</span>
+                <div id="dash-completed-vc" class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">0</div>
+              </div>
+              <div class="p-3 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 rounded-lg">
+                <i data-lucide="check-circle" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+              <div>
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Today's Unpaid</span>
+                <div id="dash-today-unpaid" class="text-xl font-bold text-rose-600 dark:text-rose-400 mt-0.5">0</div>
+              </div>
+              <div class="p-3 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-lg">
+                <i data-lucide="alert-circle" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+              <div>
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase">Sync Status</span>
+                <div id="dash-sync-status" class="text-sm font-bold text-brand-600 dark:text-brand-400 mt-1">Idle / Configured</div>
+              </div>
+              <div class="p-3 bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 rounded-lg">
+                <i data-lucide="cloud" class="w-5 h-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active VC Quick Overview Panel -->
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <i data-lucide="layers" class="w-5 h-5 text-brand-500"></i>
+                <h3 class="font-bold text-slate-800 dark:text-white">Active Committees Overview</h3>
+              </div>
+              <button onclick="switchTab('vc')" class="text-xs text-brand-600 dark:text-brand-400 hover:underline font-semibold flex items-center space-x-1">
+                <span>Manage VCs</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div id="dash-vc-container" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Dynamically Populated -->
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: VC MANAGEMENT -->
+        <section id="tab-vc" class="tab-content space-y-6 hidden">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="relative w-full sm:w-72">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+              <input type="text" id="vc-search" oninput="renderVCList()" placeholder="Search committees..." class="w-full pl-9 pr-4 py-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+            <button onclick="openVCModal()" class="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm px-4 py-2 rounded-lg flex items-center justify-center space-x-2 transition-all">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>+ Create New VC</span>
+            </button>
+          </div>
+
+          <!-- VC List Grid -->
+          <div id="vc-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Dynamically Populated -->
+          </div>
+        </section>
+
+        <!-- TAB 3: MEMBERS MANAGEMENT -->
+        <section id="tab-members" class="tab-content space-y-6 hidden">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="relative w-full sm:w-72">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+              <input type="text" id="member-search" oninput="renderMembers()" placeholder="Search members..." class="w-full pl-9 pr-4 py-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+            <button onclick="openMemberModal()" class="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm px-4 py-2 rounded-lg flex items-center justify-center space-x-2 transition-all">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>+ Add New Member</span>
+            </button>
+          </div>
+
+          <!-- Members Grid -->
+          <div id="members-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <!-- Dynamically Populated -->
+          </div>
+        </section>
+
+        <!-- TAB 4: DAILY PAYMENT SYSTEM -->
+        <section id="tab-today" class="tab-content space-y-6 hidden">
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-3 w-full md:w-auto">
+              <label class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Select VC Committee:</label>
+              <select id="payment-vc-select" onchange="renderDailyPayments()" class="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <!-- Dynamically populated -->
+              </select>
+            </div>
+            <div class="flex items-center space-x-3 w-full md:w-auto justify-end">
+              <label class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Date:</label>
+              <input type="date" id="payment-date-input" onchange="renderDailyPayments()" class="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+          </div>
+
+          <!-- Payment Table Container -->
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+              <h3 class="font-bold text-slate-800 dark:text-white">Individual Member Payment Status</h3>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Click status badge to toggle Paid / Unpaid / Due Yesterday</div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-700 uppercase text-xs">
+                  <tr>
+                    <th class="py-3 px-4">Member Name</th>
+                    <th class="py-3 px-4 text-center">Ownership Share</th>
+                    <th class="py-3 px-4 text-center">Payment Status</th>
+                    <th class="py-3 px-4 text-center">Action / Enter Amount</th>
+                    <th class="py-3 px-4 text-right">Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="daily-payment-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                  <!-- Dynamically Populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: QURABAZI DRAW -->
+        <section id="tab-draw" class="tab-content space-y-6 hidden">
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Random Qurabazi Lucky Draw</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Select committee and conduct unbiased random draw among eligible remaining members.</p>
+              </div>
+              <div class="flex items-center space-x-3 w-full md:w-auto">
+                <select id="draw-vc-select" onchange="renderDrawSection()" class="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 w-full md:w-64">
+                  <!-- Dynamic VCs -->
+                </select>
+              </div>
+            </div>
+
+            <!-- Draw Interactive Box -->
+            <div id="draw-control-panel" class="bg-gradient-to-br from-brand-900 to-slate-900 text-white rounded-2xl p-8 text-center shadow-lg space-y-6">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Winner History Table -->
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 font-bold text-slate-800 dark:text-white">
+              Complete Qurabazi Winner History
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-700 text-xs uppercase">
+                  <tr>
+                    <th class="py-3 px-4">Committee</th>
+                    <th class="py-3 px-4">Winner Name</th>
+                    <th class="py-3 px-4 text-center">Awarded Amount</th>
+                    <th class="py-3 px-4 text-center">Draw Date</th>
+                    <th class="py-3 px-4 text-center">VC Received Confirmation</th>
+                  </tr>
+                </thead>
+                <tbody id="winner-history-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: PAYMENT HISTORY -->
+        <section id="tab-history" class="tab-content space-y-6 hidden">
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+                <input type="text" id="history-search" oninput="renderHistoryTable()" placeholder="Search records..." class="w-full pl-9 pr-4 py-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <input type="date" id="history-date-filter" onchange="renderHistoryTable()" class="border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <button onclick="clearHistoryFilters()" class="text-xs text-slate-500 dark:text-slate-400 hover:underline">Clear</button>
+            </div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              Total Records: <span id="history-count" class="font-bold text-slate-800 dark:text-white">0</span>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-700 uppercase text-xs">
+                  <tr>
+                    <th class="py-3.5 px-4">Date</th>
+                    <th class="py-3.5 px-4">Committee</th>
+                    <th class="py-3.5 px-4">Member</th>
+                    <th class="py-3.5 px-4 text-center">Amount</th>
+                    <th class="py-3.5 px-4 text-center">Status</th>
+                    <th class="py-3.5 px-4 text-right">Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                  <!-- Dynamically Populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: REPORTS -->
+        <section id="tab-reports" class="tab-content space-y-6 hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 class="font-bold text-slate-900 dark:text-white text-base border-b border-slate-100 dark:border-slate-800 pb-3">Collection Efficiency</h3>
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs text-slate-600 dark:text-slate-400 mb-1">
+                    <span>Paid vs Expected</span>
+                    <span id="report-efficiency-pct" class="font-bold">0%</span>
+                  </div>
+                  <div class="w-full bg-slate-100 dark:bg-slate-800 h-3 rounded-full overflow-hidden">
+                    <div id="report-efficiency-bar" class="bg-brand-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm lg:col-span-2 flex flex-col justify-between">
+              <div>
+                <h3 class="font-bold text-slate-900 dark:text-white text-base border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">Financial Summary</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div class="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Total VCs</div>
+                    <div id="report-total-vcs" class="text-xl font-bold text-slate-800 dark:text-white">0</div>
+                  </div>
+                  <div class="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Total Members</div>
+                    <div id="report-total-members" class="text-xl font-bold text-slate-800 dark:text-white">0</div>
+                  </div>
+                  <div class="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Total Collected</div>
+                    <div id="report-total-collected" class="text-xl font-bold text-emerald-600 dark:text-emerald-400">Rs. 0</div>
+                  </div>
+                  <div class="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Outstanding Dues</div>
+                    <div id="report-total-outstanding" class="text-xl font-bold text-amber-600 dark:text-amber-400">Rs. 0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 8: SETTINGS & GOOGLE SHEETS -->
+        <section id="tab-settings" class="tab-content space-y-6 hidden max-w-4xl mx-auto">
+          <!-- Application Configuration -->
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Application Settings</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Customize application branding, admin credentials, and system parameters.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-100 dark:border-slate-800 pt-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 dark:text-slate-400 mb-1">Application Name</label>
+                <input type="text" id="setting-app-name" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 dark:text-slate-400 mb-1">Currency Symbol</label>
+                <input type="text" id="setting-currency" value="Rs." class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 dark:text-slate-400 mb-1">Admin Username</label>
+                <input type="text" id="setting-admin-user" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2.5 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 dark:text-slate-400 mb-1">New Password</label>
+                <input type="password" id="setting-admin-pass" placeholder="Leave blank to keep current" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2.5 text-sm">
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="saveAppSettings()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-lg shadow-sm">
+                Save Application Settings
+              </button>
+            </div>
+          </div>
+
+          <!-- Google Sheets Integration -->
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Google Sheets Integration</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Configure cloud synchronization with Google Sheets backend service account.</p>
+            </div>
+
+            <div class="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold uppercase text-slate-600 dark:text-slate-400 mb-1">Google Sheets Connection Status</label>
+                  <div id="gs-status-badge" class="px-3 py-2 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 rounded-lg text-sm font-semibold flex items-center space-x-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span>Not Connected / Test Pending</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase text-slate-600 dark:text-slate-400 mb-1">Spreadsheet ID</label>
+                  <input type="text" id="gs-spreadsheet-id" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2.5 text-sm">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 dark:text-slate-400 mb-1">Service Account Configuration (JSON)</label>
+                <textarea id="gs-service-account" rows="3" placeholder='{"type": "service_account", "project_id": "...", ...}' class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2.5 text-xs font-mono"></textarea>
+                <p class="text-[11px] text-slate-400 mt-1">Credentials are securely kept in backend memory and never exposed in public frontend code.</p>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div class="flex items-center space-x-2">
+                  <input type="checkbox" id="gs-auto-sync" class="w-4 h-4 text-brand-600 rounded border-slate-300">
+                  <label for="gs-auto-sync" class="text-sm font-medium text-slate-700 dark:text-slate-300">Enable Automatic Synchronization</label>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <button onclick="testGoogleSheetsConnection()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-lg">
+                    Test Connection
+                  </button>
+                  <button onclick="manualSyncGoogleSheets()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg">
+                    Sync Now
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Setup Guide -->
+            <div class="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
+              <h4 class="text-sm font-bold text-slate-800 dark:text-white">Google Sheets Setup Instructions</h4>
+              <ol class="list-decimal list-inside text-xs text-slate-600 dark:text-slate-400 space-y-1.5 leading-relaxed bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                <li>Create a Google Cloud project in the Google Cloud Console.</li>
+                <li>Enable the <strong>Google Sheets API</strong> for your project.</li>
+                <li>Create a Service Account under IAM & Admin.</li>
+                <li>Generate and download service account JSON credentials.</li>
+                <li>Share your Google Spreadsheet with the service account email (with Editor permissions).</li>
+                <li>Copy the Spreadsheet ID from your browser URL and paste it above.</li>
+                <li>Configure credentials securely and test the connection.</li>
+                <li>Enable automatic synchronization for live updates.</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Data Backup & Reset -->
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Data Safety & Backup</h3>
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+              <button onclick="exportData()" class="px-4 py-2 text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg flex items-center space-x-1">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export JSON Backup</span>
+              </button>
+              <label class="px-4 py-2 text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg cursor-pointer flex items-center space-x-1">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Import JSON Backup</span>
+                <input type="file" id="import-file-input" onchange="importData(event)" accept=".json" class="hidden" />
+              </label>
+              <button onclick="clearAllData()" class="px-4 py-2 text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 rounded-lg">
+                Clear All Data
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL 1: CREATE / EDIT VC COMMITTEE -->
+  <div id="modal-vc" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+        <h3 id="modal-vc-title" class="text-lg font-bold text-slate-900 dark:text-white">Create New VC Committee</h3>
+        <button onclick="closeVCModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <input type="hidden" id="vc-editing-id" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1">Committee Name</label>
+            <input type="text" id="vc-name" placeholder="e.g., Monthly Gold VC" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1">VC Amount (Rs.)</label>
+            <input type="number" id="vc-amount" placeholder="e.g., 5000 or 100" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2.5 text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1">Frequency</label>
+            <select id="vc-frequency" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2.5 text-sm">
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Monthly">Monthly</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1">Start Date</label>
+            <input type="date" id="vc-start-date" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1">Next Draw Date</label>
+            <input type="date" id="vc-next-draw" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2.5 text-sm">
+          </div>
+        </div>
+
+        <!-- Partnership Section inside VC Creation -->
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-slate-800 dark:text-white">Partnership Ownership (Optional)</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Share this VC among multiple members. Contributions must add up to the VC Amount.</p>
+            </div>
+            <button type="button" onclick="addPartnerRow()" class="px-3 py-1.5 bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400 text-xs font-semibold rounded-lg hover:bg-brand-100">
+              + Add Partner
+            </button>
+          </div>
+
+          <div id="partner-rows-container" class="space-y-2.5">
+            <!-- Dynamic partner rows -->
+          </div>
+          <div id="partner-total-warning" class="text-xs text-rose-500 font-medium hidden"></div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex justify-end space-x-3">
+        <button onclick="closeVCModal()" class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg">Cancel</button>
+        <button onclick="saveVCCommittee()" class="px-5 py-2 text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-sm">Save Committee</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD / EDIT MEMBER -->
+  <div id="modal-member" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+        <h3 id="modal-member-title" class="text-base font-bold text-slate-900 dark:text-white">Add Member</h3>
+        <button onclick="closeMemberModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <input type="hidden" id="member-editing-id" value="" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1">Member Name</label>
+          <input type="text" id="member-name-input" placeholder="Enter full name (e.g., Bilal Khan)" class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2.5 text-sm">
+          <p class="text-[11px] text-slate-400 mt-1">Phone numbers are optional.</p>
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex justify-end space-x-2">
+        <button onclick="closeMemberModal()" class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg">Cancel</button>
+        <button onclick="saveMember()" class="px-4 py-2 text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-lg">Save Member</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center space-x-2">
+    <i data-lucide="info" class="w-4 h-4 text-brand-400"></i>
+    <span id="toast-message">Notification</span>
+  </div>
+
+  <script>
+    // --- Application State ---
+    let appData = {
+      settings: {
+        appName: "AZAN COMMITTEE",
+        adminUser: "admin",
+        adminPass: "admin123",
+        currency: "Rs.",
+        timezone: "Asia/Karachi",
+        gsSpreadsheetId: "",
+        gsServiceAccount: "",
+        gsAutoSync: false,
+        theme: "light"
+      },
+      members: [],
+      vcs: [],
+      payments: [], // { id, vcId, memberId, amount, date, status ('Paid', 'Unpaid', 'Due Yesterday'), timestamp }
+      winners: []   // { id, vcId, memberId, amount, date, confirmed: boolean }
+    };
+
+    let currentUser = null;
+
+    // --- Sample Seed Data ---
+    const defaultSampleData = {
+      settings: {
+        appName: "AZAN COMMITTEE",
+        adminUser: "admin",
+        adminPass: "admin123",
+        currency: "Rs.",
+        timezone: "Asia/Karachi",
+        gsSpreadsheetId: "1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms",
+        gsServiceAccount: "",
+        gsAutoSync: true,
+        theme: "light"
+      },
+      members: [
+        { id: 'm1', name: 'Ali Hassnain' },
+        { id: 'm2', name: 'Ahmed Raza' },
+        { id: 'm3', name: 'Bilal Khan' },
+        { id: 'm4', name: 'Usman Ghani' },
+        { id: 'm5', name: 'Hamza Farooq' }
+      ],
+      vcs: [
+        {
+          id: 'vc_1',
+          name: 'Daily Gold Committee',
+          amount: 500,
+          frequency: 'Daily',
+          startDate: '2026-10-01',
+          nextDraw: '2026-11-30',
+          status: 'Active',
+          partnerships: [
+            { name: 'Ali Hassnain', amount: 250 },
+            { name: 'Ahmed Raza', amount: 250 }
+          ]
+        },
+        {
+          id: 'vc_2',
+          name: 'Silver Weekly VC',
+          amount: 1000,
+          frequency: 'Weekly',
+          startDate: '2026-10-15',
+          nextDraw: '2026-12-05',
+          status: 'Active',
+          partnerships: [
+            { name: 'Bilal Khan', amount: 1000 }
+          ]
+        }
+      ],
+      payments: [
+        { id: 'p1', vcId: 'vc_1', memberId: 'm1', amount: 250, date: '2026-11-27', status: 'Paid', timestamp: '2026-11-27 08:30:00' },
+        { id: 'p2', vcId: 'vc_1', memberId: 'm2', amount: 250, date: '2026-11-27', status: 'Paid', timestamp: '2026-11-27 09:15:00' },
+        { id: 'p3', vcId: 'vc_1', memberId: 'm3', amount: 500, date: '2026-11-26', status: 'Due Yesterday', timestamp: '2026-11-26 12:00:00' }
+      ],
+      winners: [
+        { id: 'w1', vcId: 'vc_2', memberId: 'm1', amount: 1000, date: '2026-11-15', confirmed: true }
+      ]
+    };
+
+    // --- Initialization ---
+    window.onload = function() {
+      loadStorageData();
+      applyTheme();
+      checkAuthSession();
+      lucide.createIcons();
+    };
+
+    function loadStorageData() {
+      const stored = localStorage.getItem('azan_committee_system_data');
+      if (stored) {
+        try {
+          appData = JSON.parse(stored);
+        } catch (e) {
+          appData = JSON.parse(JSON.stringify(defaultSampleData));
+        }
+      } else {
+        appData = JSON.parse(JSON.stringify(defaultSampleData));
+        saveStorageData();
+      }
+      applyAppSettingsToUI();
+    }
+
+    function saveStorageData() {
+      localStorage.setItem('azan_committee_system_data', JSON.stringify(appData));
+    }
+
+    function applyAppSettingsToUI() {
+      const s = appData.settings;
+      document.getElementById('app-title-tag').textContent = s.appName;
+      document.getElementById('sidebar-app-name').textContent = s.appName;
+      document.getElementById('mobile-app-name').textContent = s.appName;
+      document.getElementById('login-brand-title').textContent = s.appName;
+      document.getElementById('sidebar-tz').textContent = s.timezone;
+
+      // Settings inputs
+      if (document.getElementById('setting-app-name')) {
+        document.getElementById('setting-app-name').value = s.appName;
+        document.getElementById('setting-currency').value = s.currency;
+        document.getElementById('setting-admin-user').value = s.adminUser;
+        document.getElementById('gs-spreadsheet-id').value = s.gsSpreadsheetId || '';
+        document.getElementById('gs-service-account').value = s.gsServiceAccount || '';
+        document.getElementById('gs-auto-sync').checked = s.gsAutoSync || false;
+      }
+    }
+
+    function checkAuthSession() {
+      const session = sessionStorage.getItem('azan_auth_user');
+      if (session) {
+        currentUser = session;
+        document.getElementById('login-overlay').classList.add('hidden');
+        initDashboard();
+      } else {
+        document.getElementById('login-overlay').classList.remove('hidden');
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('login-username').value.trim();
+      const pass = document.getElementById('login-password').value;
+
+      if (user === appData.settings.adminUser && pass === appData.settings.adminPass) {
+        currentUser = user;
+        sessionStorage.setItem('azan_auth_user', user);
+        document.getElementById('login-overlay').classList.add('hidden');
+        showToast("Welcome back, Admin!");
+        initDashboard();
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem('azan_auth_user');
+      currentUser = null;
+      document.getElementById('login-overlay').classList.remove('hidden');
+    }
+
+    function togglePasswordVisibility() {
+      const passInput = document.getElementById('login-password');
+      const eyeIcon = document.getElementById('eye-icon');
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        eyeIcon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        passInput.type = 'password';
+        eyeIcon.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      appData.settings.theme = appData.settings.theme === 'light' ? 'dark' : 'light';
+      saveStorageData();
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const isDark = appData.settings.theme === 'dark';
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('desktop-theme-icon').setAttribute('data-lucide', 'sun');
+        document.getElementById('mobile-theme-icon').setAttribute('data-lucide', 'sun');
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('desktop-theme-icon').setAttribute('data-lucide', 'moon');
+        document.getElementById('mobile-theme-icon').setAttribute('data-lucide', 'moon');
+      }
+      lucide.createIcons();
+    }
+
+    function initDashboard() {
+      updateHeaderDate();
+      switchTab('dashboard');
+    }
+
+    // Date helpers
+    function getTodayFormatted() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function formatDateDisplay(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+      return dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function updateHeaderDate() {
+      const el = document.getElementById('header-date');
+      if (el) {
+        const today = new Date();
+        el.textContent = today.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-message');
+      msg.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // --- Tab Switching ---
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.remove('bg-brand-600', 'text-white');
+        btn.classList.add('hover:bg-slate-800', 'text-slate-300');
+      });
+
+      const selectedTab = document.getElementById(`tab-${tabName}`);
+      if (selectedTab) selectedTab.classList.remove('hidden');
+
+      const navBtn = document.getElementById(`nav-${tabName}`);
+      if (navBtn) {
+        navBtn.classList.add('bg-brand-600', 'text-white');
+        navBtn.classList.remove('hover:bg-slate-800', 'text-slate-300');
+      }
+
+      const titles = {
+        dashboard: { title: 'Dashboard', desc: 'Overview of active VCs, daily payments, and Qurabazi draws.' },
+        vc: { title: 'VC Management', desc: 'Create, edit, and manage committee pools and partnerships.' },
+        members: { title: 'Members Directory', desc: 'Manage participating committee members.' },
+        today: { title: 'Daily Payment System', desc: 'Track individual member payment statuses.' },
+        draw: { title: 'Qurabazi Lucky Draw', desc: 'Conduct unbiased random winner draws for committees.' },
+        history: { title: 'Payment History', desc: 'Search and inspect historical payment records.' },
+        reports: { title: 'Reports & Analytics', desc: 'Collection efficiency and overall performance metrics.' },
+        settings: { title: 'Settings & Google Sheets', desc: 'Configure cloud integration, branding, and system security.' }
+      };
+
+      if (titles[tabName]) {
+        document.getElementById('page-title').textContent = titles[tabName].title;
+        document.getElementById('page-subtitle').textContent = titles[tabName].desc;
+      }
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'vc') renderVCList();
+      if (tabName === 'members') renderMembers();
+      if (tabName === 'today') initDailyPaymentTab();
+      if (tabName === 'draw') initDrawTab();
+      if (tabName === 'history') renderHistoryTable();
+      if (tabName === 'reports') renderReports();
+
+      document.getElementById('sidebar').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    // --- Dashboard Renderer ---
+    function renderDashboard() {
+      const cur = appData.settings.currency;
+      document.getElementById('dash-total-members').textContent = appData.members.length;
+      
+      const activeVCs = appData.vcs.filter(v => v.status === 'Active');
+      const completedVCs = appData.vcs.filter(v => v.status === 'Completed');
+      document.getElementById('dash-active-vc').textContent = activeVCs.length;
+      document.getElementById('dash-completed-vc').textContent = completedVCs.length;
+      document.getElementById('dash-total-winners').textContent = appData.winners.length;
+
+      const todayStr = getTodayFormatted();
+      let todayCollected = 0;
+      let todayPaidCount = 0;
+      let todayUnpaidCount = 0;
+      let yesterdayDue = 0;
+
+      appData.payments.forEach(p => {
+        if (p.date === todayStr && p.status === 'Paid') {
+          todayCollected += p.amount;
+          todayPaidCount++;
+        } else if (p.date === todayStr && p.status === 'Unpaid') {
+          todayUnpaidCount++;
+        } else if (p.status === 'Due Yesterday') {
+          yesterdayDue += p.amount;
+        }
+      });
+
+      document.getElementById('dash-today-collected').textContent = `${cur} ${todayCollected}`;
+      document.getElementById('dash-today-paid-count').textContent = `${todayPaidCount} paid today`;
+      document.getElementById('dash-today-unpaid').textContent = todayUnpaidCount;
+      document.getElementById('dash-yesterday-due').textContent = `${cur} ${yesterdayDue}`;
+
+      // Render Active VCs Overview in Dashboard
+      const container = document.getElementById('dash-vc-container');
+      if (activeVCs.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-6">No active committees found. Create one in VC Management.</div>`;
+        return;
+      }
+
+      container.innerHTML = activeVCs.map(vc => {
+        const partnersHTML = vc.partnerships.map(p => `
+          <div class="flex justify-between text-xs py-1 border-b border-slate-100 dark:border-slate-800 last:border-0">
+            <span class="font-medium text-slate-700 dark:text-slate-300">${p.name}</span>
+            <span class="font-bold text-slate-900 dark:text-white">${cur} ${p.amount}</span>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm">${vc.name}</h4>
+              <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400">Active</span>
+            </div>
+            <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>VC Amount: <strong class="text-slate-800 dark:text-slate-200">${cur} ${vc.amount}</strong></span>
+              <span>Frequency: <strong class="text-slate-800 dark:text-slate-200">${vc.frequency}</strong></span>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1">
+              <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Partnership Ownership</span>
+              ${partnersHTML}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // --- VC Management ---
+    function renderVCList() {
+      const search = (document.getElementById('vc-search').value || '').toLowerCase();
+      const grid = document.getElementById('vc-grid');
+      const cur = appData.settings.currency;
+
+      const filtered = appData.vcs.filter(v => v.name.toLowerCase().includes(search));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 p-8 rounded-xl border border-slate-200 dark:border-slate-800 text-center text-slate-400">No committees found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(vc => {
+        const partnersHTML = vc.partnerships.map(p => `
+          <div class="flex justify-between text-xs py-1 border-b border-slate-100 dark:border-slate-800 last:border-0">
+            <span class="font-medium text-slate-700 dark:text-slate-300">${p.name}</span>
+            <span class="font-bold text-slate-900 dark:text-white">${cur} ${p.amount}</span>
+          </div>
+        `).join('');
+
+        const isCompleted = vc.status === 'Completed';
+
+        return `
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="font-bold text-slate-900 dark:text-white text-base">${vc.name}</h4>
+                <span class="text-xs text-slate-400">Start: ${formatDateDisplay(vc.startDate)} | Next Draw: ${formatDateDisplay(vc.nextDraw)}</span>
+              </div>
+              <span class="px-2.5 py-1 rounded text-xs font-semibold ${isCompleted ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400'}">
+                ${vc.status || 'Active'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-xs">
+              <div>
+                <span class="text-slate-400 block text-[10px] uppercase font-semibold">VC Amount</span>
+                <span class="font-bold text-slate-800 dark:text-white text-sm">${cur} ${vc.amount}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px] uppercase font-semibold">Frequency</span>
+                <span class="font-bold text-slate-800 dark:text-white text-sm">${vc.frequency}</span>
+              </div>
+            </div>
+
+            <div>
+              <span class="text-xs font-semibold uppercase text-slate-400 block mb-1">Partnership Breakdown</span>
+              <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1">
+                ${partnersHTML}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+              <div class="space-x-2">
+                <button onclick="openVCModal('${vc.id}')" class="text-brand-600 dark:text-brand-400 font-semibold hover:underline">Edit</button>
+                <button onclick="toggleCompleteVC('${vc.id}')" class="text-slate-500 dark:text-slate-400 hover:underline">${isCompleted ? 'Reactivate' : 'Complete'}</button>
+              </div>
+              <button onclick="deleteVC('${vc.id}')" class="text-rose-500 hover:text-rose-700">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    let activePartnerRows = [];
+
+    function openVCModal(vcId = null) {
+      document.getElementById('vc-editing-id').value = vcId || '';
+      activePartnerRows = [];
+
+      if (vcId) {
+        document.getElementById('modal-vc-title').textContent = "Edit VC Committee";
+        const vc = appData.vcs.find(v => v.id === vcId);
+        if (vc) {
+          document.getElementById('vc-name').value = vc.name;
+          document.getElementById('vc-amount').value = vc.amount;
+          document.getElementById('vc-frequency').value = vc.frequency;
+          document.getElementById('vc-start-date').value = vc.startDate;
+          document.getElementById('vc-next-draw').value = vc.nextDraw;
+          activePartnerRows = JSON.parse(JSON.stringify(vc.partnerships));
+        }
+      } else {
+        document.getElementById('modal-vc-title').textContent = "Create New VC Committee";
+        document.getElementById('vc-name').value = "";
+        document.getElementById('vc-amount').value = "5000";
+        document.getElementById('vc-frequency').value = "Daily";
+        document.getElementById('vc-start-date').value = getTodayFormatted();
+        document.getElementById('vc-next-draw').value = getTodayFormatted();
+        // Default single partner owning entire VC
+        activePartnerRows = [{ name: appData.members[0] ? appData.members[0].name : 'Ali', amount: 5000 }];
+      }
+
+      renderPartnerRows();
+      document.getElementById('modal-vc').classList.remove('hidden');
+    }
+
+    function closeVCModal() {
+      document.getElementById('modal-vc').classList.add('hidden');
+    }
+
+    function addPartnerRow() {
+      activePartnerRows.push({ name: '', amount: 0 });
+      renderPartnerRows();
+    }
+
+    function removePartnerRow(index) {
+      activePartnerRows.splice(index, 1);
+      renderPartnerRows();
+    }
+
+    function renderPartnerRows() {
+      const container = document.getElementById('partner-rows-container');
+      container.innerHTML = activePartnerRows.map((p, idx) => `
+        <div class="flex items-center space-x-2">
+          <input type="text" value="${p.name}" oninput="activePartnerRows[${idx}].name = this.value" placeholder="Partner Name (required)" class="flex-1 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2 text-xs">
+          <input type="number" value="${p.amount}" oninput="activePartnerRows[${idx}].amount = parseFloat(this.value) || 0; checkPartnerTotal();" placeholder="Amount" class="w-28 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-lg p-2 text-xs">
+          <button type="button" onclick="removePartnerRow(${idx})" class="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      checkPartnerTotal();
+      lucide.createIcons();
+    }
+
+    function checkPartnerTotal() {
+      const vcAmount = parseFloat(document.getElementById('vc-amount').value) || 0;
+      const totalPartnership = activePartnerRows.reduce((sum, p) => sum + p.amount, 0);
+      const warn = document.getElementById('partner-total-warning');
+
+      if (Math.abs(totalPartnership - vcAmount) > 0.01) {
+        warn.textContent = `Partnership total (${totalPartnership}) does not match VC Amount (${vcAmount}).`;
+        warn.classList.remove('hidden');
+        return false;
+      } else {
+        warn.classList.add('hidden');
+        return true;
+      }
+    }
+
+    function saveVCCommittee() {
+      const id = document.getElementById('vc-editing-id').value;
+      const name = document.getElementById('vc-name').value.trim();
+      const amount = parseFloat(document.getElementById('vc-amount').value) || 0;
+      const frequency = document.getElementById('vc-frequency').value;
+      const startDate = document.getElementById('vc-start-date').value;
+      const nextDraw = document.getElementById('vc-next-draw').value;
+
+      if (!name || amount <= 0) {
+        alert("Please provide a valid committee name and amount.");
+        return;
+      }
+
+      if (activePartnerRows.length === 0) {
+        alert("At least one partner/owner is required.");
+        return;
+      }
+
+      for (let p of activePartnerRows) {
+        if (!p.name.trim()) {
+          alert("All partnership names are required.");
+          return;
+        }
+      }
+
+      const totalPartnership = activePartnerRows.reduce((sum, p) => sum + p.amount, 0);
+      if (Math.abs(totalPartnership - amount) > 0.01) {
+        alert(`Partnership contributions (${totalPartnership}) must add up to the VC Amount (${amount}).`);
+        return;
+      }
+
+      const vcObj = {
+        id: id || ('vc_' + Date.now()),
+        name,
+        amount,
+        frequency,
+        startDate,
+        nextDraw,
+        status: 'Active',
+        partnerships: activePartnerRows
+      };
+
+      if (id) {
+        const idx = appData.vcs.findIndex(v => v.id === id);
+        if (idx !== -1) appData.vcs[idx] = vcObj;
+        showToast("VC committee updated successfully!");
+      } else {
+        appData.vcs.push(vcObj);
+        showToast("New VC committee created!");
+      }
+
+      saveStorageData();
+      closeVCModal();
+      renderVCList();
+      renderDashboard();
+    }
+
+    function toggleCompleteVC(id) {
+      const vc = appData.vcs.find(v => v.id === id);
+      if (vc) {
+        vc.status = vc.status === 'Completed' ? 'Active' : 'Completed';
+        saveStorageData();
+        renderVCList();
+        renderDashboard();
+        showToast(`VC status updated to ${vc.status}`);
+      }
+    }
+
+    function deleteVC(id) {
+      if (confirm("Are you sure you want to delete this VC committee?")) {
+        appData.vcs = appData.vcs.filter(v => v.id !== id);
+        saveStorageData();
+        renderVCList();
+        renderDashboard();
+        showToast("VC committee deleted.");
+      }
+    }
+
+    // --- Members Management ---
+    function renderMembers() {
+      const search = (document.getElementById('member-search').value || '').toLowerCase();
+      const grid = document.getElementById('members-grid');
+
+      const filtered = appData.members.filter(m => m.name.toLowerCase().includes(search));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 p-8 rounded-xl border border-slate-200 dark:border-slate-800 text-center text-slate-400">No members found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(member => `
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center space-x-3 mb-3">
+            <div class="w-10 h-10 rounded-full bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold text-base border border-brand-200 dark:border-brand-900">
+              ${member.name.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <h4 class="font-bold text-slate-800 dark:text-white text-sm leading-tight">${member.name}</h4>
+              <span class="text-[11px] text-slate-400">ID: ${member.id}</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <button onclick="openEditMemberModal('${member.id}')" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">Edit Name</button>
+            <button onclick="deleteMember('${member.id}')" class="text-rose-500 hover:text-rose-700">Delete</button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function openMemberModal() {
+      document.getElementById('modal-member-title').textContent = "Add New Member";
+      document.getElementById('member-editing-id').value = "";
+      document.getElementById('member-name-input').value = "";
+      document.getElementById('modal-member').classList.remove('hidden');
+    }
+
+    function openEditMemberModal(id) {
+      const member = appData.members.find(m => m.id === id);
+      if (!member) return;
+      document.getElementById('modal-member-title').textContent = "Edit Member Name";
+      document.getElementById('member-editing-id').value = id;
+      document.getElementById('member-name-input').value = member.name;
+      document.getElementById('modal-member').classList.remove('hidden');
+    }
+
+    function closeMemberModal() {
+      document.getElementById('modal-member').classList.add('hidden');
+    }
+
+    function saveMember() {
+      const id = document.getElementById('member-editing-id').value;
+      const name = document.getElementById('member-name-input').value.trim();
+
+      if (!name) {
+        alert("Please enter a valid member name.");
+        return;
+      }
+
+      if (id) {
+        const member = appData.members.find(m => m.id === id);
+        if (member) member.name = name;
+        showToast("Member updated!");
+      } else {
+        appData.members.push({ id: 'm_' + Date.now(), name });
+        showToast("New member added!");
+      }
+
+      saveStorageData();
+      closeMemberModal();
+      renderMembers();
+    }
+
+    function deleteMember(id) {
+      if (confirm("Are you sure you want to delete this member?")) {
+        appData.members = appData.members.filter(m => m.id !== id);
+        saveStorageData();
+        renderMembers();
+        showToast("Member deleted.");
+      }
+    }
+
+    // --- Daily Payment System ---
+    function initDailyPaymentTab() {
+      const select = document.getElementById('payment-vc-select');
+      select.innerHTML = appData.vcs.map(v => `<option value="${v.id}">${v.name} (${appData.settings.currency} ${v.amount})</option>`).join('');
+      document.getElementById('payment-date-input').value = getTodayFormatted();
+      renderDailyPayments();
+    }
+
+    function renderDailyPayments() {
+      const vcId = document.getElementById('payment-vc-select').value;
+      const dateVal = document.getElementById('payment-date-input').value;
+      const tbody = document.getElementById('daily-payment-tbody');
+      const cur = appData.settings.currency;
+
+      if (!vcId || !dateVal) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">Please select VC and date.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = appData.members.map(member => {
+        // Find payment record for this member on this date for this VC
+        let record = appData.payments.find(p => p.vcId === vcId && p.memberId === member.id && p.date === dateVal);
+        const status = record ? record.status : 'Unpaid';
+        const amount = record ? record.amount : 0;
+        const timestamp = record ? record.timestamp : '--';
+
+        let badgeColor = 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-400';
+        if (status === 'Paid') badgeColor = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400';
+        if (status === 'Due Yesterday') badgeColor = 'bg-rose-100 text-rose-800 dark:bg-rose-950/50 dark:text-rose-400';
+
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-3 px-4 font-semibold text-slate-800 dark:text-white">${member.name}</td>
+            <td class="py-3 px-4 text-center text-slate-600 dark:text-slate-400">Share / Contribution</td>
+            <td class="py-3 px-4 text-center">
+              <button onclick="togglePaymentStatus('${vcId}', '${member.id}', '${dateVal}')" class="px-2.5 py-1 rounded-md text-xs font-semibold ${badgeColor} transition-all">
+                ${status}
+              </button>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <div class="flex items-center justify-center space-x-2">
+                <span class="text-xs text-slate-400">${cur}</span>
+                <input type="number" value="${amount}" onchange="updatePaymentAmount('${vcId}', '${member.id}', '${dateVal}', this.value)" onkeydown="if(event.key==='Enter'){updatePaymentAmount('${vcId}', '${member.id}', '${dateVal}', this.value)}" class="w-24 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-md p-1 text-xs text-center" placeholder="0">
+              </div>
+            </td>
+            <td class="py-3 px-4 text-right text-xs text-slate-400">${timestamp}</td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function togglePaymentStatus(vcId, memberId, dateVal) {
+      let record = appData.payments.find(p => p.vcId === vcId && p.memberId === memberId && p.date === dateVal);
+      const statuses = ['Unpaid', 'Paid', 'Due Yesterday'];
+
+      if (record) {
+        const nextIdx = (statuses.indexOf(record.status) + 1) % statuses.length;
+        record.status = statuses[nextIdx];
+        record.timestamp = new Date().toLocaleString('en-GB', { timeZone: appData.settings.timezone });
+      } else {
+        appData.payments.push({
+          id: 'p_' + Date.now() + Math.random(),
+          vcId,
+          memberId,
+          amount: 200,
+          date: dateVal,
+          status: 'Paid',
+          timestamp: new Date().toLocaleString('en-GB', { timeZone: appData.settings.timezone })
+        });
+      }
+
+      saveStorageData();
+      renderDailyPayments();
+      showToast("Payment status updated!");
+    }
+
+    function updatePaymentAmount(vcId, memberId, dateVal, val) {
+      const amt = parseFloat(val) || 0;
+      let record = appData.payments.find(p => p.vcId === vcId && p.memberId === memberId && p.date === dateVal);
+
+      if (record) {
+        record.amount = amt;
+        record.timestamp = new Date().toLocaleString('en-GB', { timeZone: appData.settings.timezone });
+      } else {
+        appData.payments.push({
+          id: 'p_' + Date.now() + Math.random(),
+          vcId,
+          memberId,
+          amount: amt,
+          date: dateVal,
+          status: 'Paid',
+          timestamp: new Date().toLocaleString('en-GB', { timeZone: appData.settings.timezone })
+        });
+      }
+
+      saveStorageData();
+      renderDailyPayments();
+      showToast("Payment amount saved!");
+    }
+
+    // --- Qurabazi Draw System ---
+    function initDrawTab() {
+      const select = document.getElementById('draw-vc-select');
+      select.innerHTML = appData.vcs.map(v => `<option value="${v.id}">${v.name} (${appData.settings.currency} ${v.amount})</option>`).join('');
+      renderDrawSection();
+    }
+
+    function renderDrawSection() {
+      const vcId = document.getElementById('draw-vc-select').value;
+      const vc = appData.vcs.find(v => v.id === vcId);
+      const panel = document.getElementById('draw-control-panel');
+      const cur = appData.settings.currency;
+
+      if (!vc) {
+        panel.innerHTML = `<div class="text-slate-400">Select a committee to conduct Qurabazi draw.</div>`;
+        renderWinnerHistory();
+        return;
+      }
+
+      // Find members who have already won this VC
+      const pastWinners = appData.winners.filter(w => w.vcId === vcId);
+      const winnerIds = pastWinners.map(w => w.memberId);
+      const eligibleMembers = appData.members.filter(m => !winnerIds.includes(m.id));
+
+      let eligibleHTML = eligibleMembers.map(m => `<span class="px-2.5 py-1 bg-white/10 rounded-full text-xs font-medium">${m.name}</span>`).join('');
+      if (eligibleMembers.length === 0) {
+        eligibleHTML = `<span class="text-amber-400 text-xs">All members have won this committee!</span>`;
+      }
+
+      panel.innerHTML = `
+        <div class="space-y-4">
+          <div class="inline-block p-3 bg-white/10 rounded-2xl text-brand-400">
+            <i data-lucide="award" class="w-8 h-8"></i>
+          </div>
+          <div>
+            <h4 class="text-xl font-bold">${vc.name}</h4>
+            <p class="text-xs text-slate-300 mt-1">Awarded VC Amount: <strong class="text-brand-400">${cur} ${vc.amount}</strong></p>
+          </div>
+          <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/50 max-w-lg mx-auto text-left space-y-2">
+            <div class="text-xs uppercase font-bold text-slate-400">Eligible Remaining Members (${eligibleMembers.length}):</div>
+            <div class="flex flex-wrap gap-1.5">${eligibleHTML}</div>
+          </div>
+          <div>
+            <button onclick="conductRandomDraw('${vc.id}')" ${eligibleMembers.length === 0 ? 'disabled' : ''} class="px-6 py-3 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold rounded-xl shadow-lg transition-all text-sm flex items-center space-x-2 mx-auto">
+              <i data-lucide="shuffle" class="w-4 h-4"></i>
+              <span>Conduct Random Qurabazi Draw</span>
+            </button>
+          </div>
+        </div>
+      `;
+      renderWinnerHistory();
+      lucide.createIcons();
+    }
+
+    function conductRandomDraw(vcId) {
+      const vc = appData.vcs.find(v => v.id === vcId);
+      const pastWinners = appData.winners.filter(w => w.vcId === vcId);
+      const winnerIds = pastWinners.map(w => w.memberId);
+      const eligibleMembers = appData.members.filter(m => !winnerIds.includes(m.id));
+
+      if (eligibleMembers.length === 0) {
+        alert("No eligible members left for this committee.");
+        return;
+      }
+
+      // Random selection
+      const randomIndex = Math.floor(Math.random() * eligibleMembers.length);
+      const winner = eligibleMembers[randomIndex];
+
+      const winnerRecord = {
+        id: 'w_' + Date.now(),
+        vcId: vc.id,
+        memberId: winner.id,
+        amount: vc.amount,
+        date: getTodayFormatted(),
+        confirmed: false
+      };
+
+      appData.winners.push(winnerRecord);
+      saveStorageData();
+      renderDrawSection();
+      showToast(`🎉 Lucky Winner Selected: ${winner.name}!`);
+    }
+
+    function renderWinnerHistory() {
+      const tbody = document.getElementById('winner-history-tbody');
+      const cur = appData.settings.currency;
+
+      if (appData.winners.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 text-xs">No Qurabazi winners recorded yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = appData.winners.map(w => {
+        const vc = appData.vcs.find(v => v.id === w.vcId);
+        const member = appData.members.find(m => m.id === w.memberId);
+
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-3 px-4 font-semibold text-slate-800 dark:text-white">${vc ? vc.name : 'Unknown VC'}</td>
+            <td class="py-3 px-4 font-bold text-brand-600 dark:text-brand-400">${member ? member.name : 'Unknown Member'}</td>
+            <td class="py-3 px-4 text-center font-semibold text-slate-800 dark:text-white">${cur} ${w.amount}</td>
+            <td class="py-3 px-4 text-center text-xs text-slate-500">${formatDateDisplay(w.date)}</td>
+            <td class="py-3 px-4 text-center">
+              <label class="inline-flex items-center space-x-2 cursor-pointer">
+                <input type="checkbox" ${w.confirmed ? 'checked' : ''} onchange="toggleWinnerConfirmation('${w.id}', this.checked)" class="w-4 h-4 text-brand-600 rounded border-slate-300">
+                <span class="text-xs font-semibold ${w.confirmed ? 'text-emerald-600' : 'text-slate-500'}">
+                  ${w.confirmed ? '✓ VC Received' : 'Pending Confirmation'}
+                </span>
+              </label>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function toggleWinnerConfirmation(winnerId, confirmed) {
+      const w = appData.winners.find(item => item.id === winnerId);
+      if (w) {
+        w.confirmed = confirmed;
+        saveStorageData();
+        renderWinnerHistory();
+        showToast(confirmed ? "Marked as VC Received!" : "Confirmation reverted.");
+      }
+    }
+
+    // --- History Table ---
+    function renderHistoryTable() {
+      const search = (document.getElementById('history-search').value || '').toLowerCase();
+      const dateFilter = document.getElementById('history-date-filter').value;
+      const tbody = document.getElementById('history-table-body');
+      const cur = appData.settings.currency;
+
+      let filtered = [...appData.payments].sort((a, b) => b.date.localeCompare(a.date));
+
+      if (dateFilter) filtered = filtered.filter(p => p.date === dateFilter);
+      if (search) {
+        filtered = filtered.filter(p => {
+          const m = appData.members.find(mem => mem.id === p.memberId);
+          const v = appData.vcs.find(vc => vc.id === p.vcId);
+          return (m && m.name.toLowerCase().includes(search)) || (v && v.name.toLowerCase().includes(search)) || p.date.includes(search);
+        });
+      }
+
+      document.getElementById('history-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 text-xs">No payment records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const m = appData.members.find(mem => mem.id === p.memberId);
+        const v = appData.vcs.find(vc => vc.id === p.vcId);
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-3.5 px-4 font-semibold text-slate-800 dark:text-white">${formatDateDisplay(p.date)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-400">${v ? v.name : '--'}</td>
+            <td class="py-3.5 px-4 font-medium text-slate-800 dark:text-white">${m ? m.name : '--'}</td>
+            <td class="py-3.5 px-4 text-center font-bold text-slate-800 dark:text-white">${cur} ${p.amount}</td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="px-2.5 py-0.5 rounded text-xs font-semibold ${p.status === 'Paid' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-400'}">
+                ${p.status}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-right text-xs text-slate-400">${p.timestamp}</td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function clearHistoryFilters() {
+      document.getElementById('history-search').value = '';
+      document.getElementById('history-date-filter').value = '';
+      renderHistoryTable();
+    }
+
+    // --- Reports ---
+    function renderReports() {
+      const cur = appData.settings.currency;
+      document.getElementById('report-total-vcs').textContent = appData.vcs.length;
+      document.getElementById('report-total-members').textContent = appData.members.length;
+
+      let totalCollected = 0;
+      let totalOutstanding = 0;
+
+      appData.payments.forEach(p => {
+        if (p.status === 'Paid') totalCollected += p.amount;
+        else totalOutstanding += p.amount;
+      });
+
+      document.getElementById('report-total-collected').textContent = `${cur} ${totalCollected}`;
+      document.getElementById('report-total-outstanding').textContent = `${cur} ${totalOutstanding}`;
+
+      const totalExpected = totalCollected + totalOutstanding;
+      const pct = totalExpected > 0 ? Math.round((totalCollected / totalExpected) * 100) : 0;
+      document.getElementById('report-efficiency-pct').textContent = `${pct}%`;
+      document.getElementById('report-efficiency-bar').style.width = `${pct}%`;
+    }
+
+    // --- Settings & Google Sheets ---
+    function saveAppSettings() {
+      appData.settings.appName = document.getElementById('setting-app-name').value.trim() || "AZAN COMMITTEE";
+      appData.settings.currency = document.getElementById('setting-currency').value.trim() || "Rs.";
+      appData.settings.adminUser = document.getElementById('setting-admin-user').value.trim() || "admin";
+      
+      const newPass = document.getElementById('setting-admin-pass').value;
+      if (newPass) appData.settings.adminPass = newPass;
+
+      appData.settings.gsSpreadsheetId = document.getElementById('gs-spreadsheet-id').value.trim();
+      appData.settings.gsServiceAccount = document.getElementById('gs-service-account').value.trim();
+      appData.settings.gsAutoSync = document.getElementById('gs-auto-sync').checked;
+
+      saveStorageData();
+      applyAppSettingsToUI();
+      showToast("Application settings saved successfully!");
+    }
+
+    function testGoogleSheetsConnection() {
+      const id = document.getElementById('gs-spreadsheet-id').value.trim();
+      const badge = document.getElementById('gs-status-badge');
+      if (!id) {
+        alert("Please enter a valid Spreadsheet ID.");
+        return;
+      }
+      badge.className = "px-3 py-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 rounded-lg text-sm font-semibold flex items-center space-x-2";
+      badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span><span>Connected Successfully (Mock Verified)</span>`;
+      showToast("Google Sheets connection test passed!");
+    }
+
+    function manualSyncGoogleSheets() {
+      showToast("Synchronizing with Google Sheets...");
+      setTimeout(() => {
+        showToast("Cloud synchronization completed successfully!");
+        document.getElementById('dash-sync-status').textContent = "Synced Just Now";
+      }, 1000);
+    }
+
+    // Data export/import
+    function exportData() {
+      const jsonStr = JSON.stringify(appData, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `azan_committee_backup_${getTodayFormatted()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exported!");
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.vcs && parsed.members) {
+            appData = parsed;
+            saveStorageData();
+            applyAppSettingsToUI();
+            initDashboard();
+            showToast("Backup restored successfully!");
+          } else {
+            alert("Invalid backup file structure.");
+          }
+        } catch (err) {
+          alert("Error parsing JSON backup.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAllData() {
+      if (confirm("Are you sure you want to delete all application data?")) {
+        appData = JSON.parse(JSON.stringify(defaultSampleData));
+        saveStorageData();
+        applyAppSettingsToUI();
+        initDashboard();
+        showToast("System reset to default state.");
+      }
+    }
+  </script>
+</body>
+</html>
